@@ -2,7 +2,7 @@
 
 在线体验：
 
-https://kezhu100.github.io/codex_practice_mini-app/
+https://kezhu100.github.io/Matrix-calculator-webapp/
 
 ## 功能
 
