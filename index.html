@@ -1,0 +1,667 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>樱光矩阵工坊</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --ui-font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --title-font: "Segoe Script", "Lucida Handwriting", "STKaiti", "KaiTi", cursive;
+      --card: rgba(255, 255, 255, 0.86);
+      --text: #1d2433;
+      --sub: #5a6782;
+      --line: #d8dfeb;
+      --accent-pink: #f7a8b8;
+      --accent-pink-hover: #f28fa5;
+      --btn-text: #ffffff;
+
+      --title-text-gradient: linear-gradient(180deg, #fff5fb 0%, #ffd4e5 42%, #ffb8cf 100%);
+      --pane-overlay: rgba(255, 247, 251, 0.72);
+      --btn-overlay: rgba(255, 188, 208, 0.44);
+      --error-overlay: rgba(255, 226, 231, 0.78);
+
+      --bg-image: url("https://upload.wikimedia.org/wikipedia/en/0/0b/Your_Name_poster.png");
+      --pane-image-input: url("https://upload.wikimedia.org/wikipedia/en/9/9f/Weathering_with_You_Poster.jpg");
+      --pane-image-preview: url("https://upload.wikimedia.org/wikipedia/en/7/7f/Spirited_Away_poster.JPG");
+      --pane-image-result: url("https://upload.wikimedia.org/wikipedia/en/c/c1/The_Girl_Who_Leapt_Through_Time_poster.jpg");
+      --pane-image-error: url("https://upload.wikimedia.org/wikipedia/en/9/94/5_Centimeters_per_Second_poster.jpg");
+      --btn-image: url("https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=1200&q=80");
+
+      --overlay: rgba(255, 245, 248, 0.56);
+      --glass-bg: rgba(255, 255, 255, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --glass-shadow: 0 14px 34px rgba(22, 36, 64, 0.16);
+      --danger-bg: #ffeaea;
+      --danger-text: #8e1d1d;
+      --motion-duration: 240ms;
+      --ornament-opacity: 0.38;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--ui-font);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--overlay), var(--overlay)),
+        var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      min-height: 100vh;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: 50%;
+      opacity: var(--ornament-opacity);
+      animation: softPulse 14s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      width: 420px;
+      height: 420px;
+      top: -100px;
+      left: -80px;
+      background: radial-gradient(circle, rgba(255, 210, 225, 0.75) 0%, rgba(255, 210, 225, 0) 68%);
+    }
+
+    body::after {
+      width: 360px;
+      height: 360px;
+      right: -70px;
+      bottom: -80px;
+      background: radial-gradient(circle, rgba(255, 240, 247, 0.88) 0%, rgba(255, 240, 247, 0) 70%);
+      animation-delay: 1.2s;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      box-shadow: var(--glass-shadow);
+      padding: 20px;
+      backdrop-filter: blur(4px);
+      animation: floatIn var(--motion-duration) ease-out;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-family: var(--title-font);
+      font-size: 34px;
+      letter-spacing: 0.6px;
+      line-height: 1.2;
+      background: var(--title-text-gradient);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 0.6px rgba(255, 244, 250, 0.92);
+      text-shadow:
+        0 2px 5px rgba(255, 196, 218, 0.55),
+        0 7px 16px rgba(255, 145, 184, 0.36);
+      transform: rotate(-1.5deg);
+      display: inline-block;
+      position: relative;
+      padding-right: 14px;
+    }
+
+    h1::after {
+      content: "";
+      position: absolute;
+      left: 4px;
+      right: -8px;
+      bottom: -6px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255, 186, 208, 0.1), rgba(255, 157, 191, 0.45), rgba(255, 186, 208, 0.1));
+    }
+
+    .hint {
+      margin: 0 0 18px;
+      color: #4f5e78;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--glass-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      resize: vertical;
+      font-family: Consolas, "Courier New", monospace;
+      color: #263047;
+      background-color: rgba(255, 255, 255, 0.82);
+      background-image:
+        linear-gradient(var(--pane-overlay), var(--pane-overlay)),
+        var(--pane-image-input);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 18px;
+    }
+
+    button[data-op] {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      background-color: var(--accent-pink);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.06) 38%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(var(--btn-overlay), var(--btn-overlay)),
+        var(--btn-image);
+      background-size: 100% 100%, 100% 100%, cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: var(--btn-text);
+      box-shadow: 0 6px 14px rgba(242, 143, 165, 0.35);
+      transition:
+        transform 0.08s ease,
+        background var(--motion-duration) ease,
+        box-shadow var(--motion-duration) ease,
+        filter var(--motion-duration) ease;
+    }
+
+    button[data-op]:hover {
+      background-color: var(--accent-pink-hover);
+      background-image:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(255, 255, 255, 0) 100%),
+        linear-gradient(rgba(255, 171, 196, 0.4), rgba(255, 171, 196, 0.4)),
+        var(--btn-image);
+      box-shadow: 0 8px 16px rgba(242, 143, 165, 0.44);
+      filter: brightness(1.02);
+    }
+
+    button[data-op]:active {
+      transform: translateY(1px);
+    }
+
+    button[data-op]:focus-visible {
+      outline: 2px solid #fff7fa;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(255, 190, 210, 0.58);
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin: 0 0 10px;
+      font-size: 15px;
+    }
+
+    .output {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      background-color: rgba(251, 253, 255, 0.9);
+      background-image: linear-gradient(var(--pane-overlay), var(--pane-overlay));
+      overflow-x: auto;
+      min-height: 86px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .preview-box .output {
+      background-image:
+        linear-gradient(var(--pane-overlay), var(--pane-overlay)),
+        var(--pane-image-preview);
+    }
+
+    #result.output {
+      background-image:
+        linear-gradient(var(--pane-overlay), var(--pane-overlay)),
+        var(--pane-image-result);
+    }
+
+    table {
+      border-collapse: collapse;
+      width: auto;
+      min-width: 220px;
+    }
+
+    td, th {
+      border: 1px solid var(--line);
+      padding: 8px 10px;
+      text-align: center;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 14px;
+    }
+
+    .error {
+      margin-top: 10px;
+      border: 1px solid #ffcaca;
+      background-color: var(--danger-bg);
+      background-image:
+        linear-gradient(var(--error-overlay), var(--error-overlay)),
+        var(--pane-image-error);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      color: var(--danger-text);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+      display: none;
+      white-space: pre-wrap;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .preview-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .preview-box {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .muted {
+      color: var(--sub);
+      font-size: 13px;
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes softPulse {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(0, -10px, 0) scale(1.06);
+      }
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --pane-overlay: rgba(255, 247, 251, 0.84);
+        --error-overlay: rgba(255, 229, 234, 0.88);
+        --btn-overlay: rgba(255, 188, 208, 0.56);
+      }
+
+      body {
+        background-attachment: scroll;
+      }
+
+      body::before,
+      body::after {
+        animation: none;
+      }
+
+      h1 {
+        font-size: 29px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>樱光矩阵工坊</h1>
+    <p class="hint">输入格式：每行代表一行，行内使用空格分隔数字。例如：<code>1 2\n3 4</code>。</p>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>矩阵 A</h2>
+        <textarea id="matrixA" placeholder="例如：&#10;1 2&#10;3 4">1 2
+3 4</textarea>
+      </div>
+      <div class="panel">
+        <h2>矩阵 B</h2>
+        <textarea id="matrixB" placeholder="例如：&#10;5 6&#10;7 8">5 6
+7 8</textarea>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button data-op="add">A + B</button>
+      <button data-op="sub">A - B</button>
+      <button data-op="mul">A × B</button>
+      <button data-op="div">A ÷ B (A × B⁻¹)</button>
+    </div>
+
+    <section class="preview-row">
+      <div class="preview-box">
+        <p class="section-title">A 输入显示</p>
+        <div id="previewA" class="output"><span class="muted">待解析</span></div>
+      </div>
+      <div class="preview-box">
+        <p class="section-title">B 输入显示</p>
+        <div id="previewB" class="output"><span class="muted">待解析</span></div>
+      </div>
+    </section>
+
+    <section>
+      <p class="section-title">结果矩阵</p>
+      <div id="result" class="output"><span class="muted">请选择一个运算按钮</span></div>
+      <div id="errorBox" class="error"></div>
+    </section>
+  </main>
+
+  <script>
+    const matrixAInput = document.getElementById('matrixA');
+    const matrixBInput = document.getElementById('matrixB');
+    const resultBox = document.getElementById('result');
+    const errorBox = document.getElementById('errorBox');
+    const previewA = document.getElementById('previewA');
+    const previewB = document.getElementById('previewB');
+
+    function showError(message) {
+      errorBox.textContent = message;
+      errorBox.style.display = 'block';
+      alert(message);
+    }
+
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.style.display = 'none';
+    }
+
+    function validateRectangular(matrix) {
+      if (!Array.isArray(matrix) || matrix.length === 0) {
+        throw new Error('矩阵不能为空。');
+      }
+      const cols = matrix[0].length;
+      if (cols === 0) {
+        throw new Error('矩阵列数不能为 0。');
+      }
+      for (let i = 0; i < matrix.length; i += 1) {
+        if (matrix[i].length !== cols) {
+          throw new Error('矩阵每一行的列数必须一致。');
+        }
+      }
+    }
+
+    function parseMatrix(text) {
+      const trimmed = String(text || '').trim();
+      if (!trimmed) {
+        throw new Error('输入为空，请输入矩阵数据。');
+      }
+
+      const lines = trimmed
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line.length > 0);
+
+      if (lines.length === 0) {
+        throw new Error('输入为空，请输入矩阵数据。');
+      }
+
+      const matrix = lines.map((line, lineIndex) => {
+        const parts = line.split(/\s+/).filter(Boolean);
+        if (parts.length === 0) {
+          throw new Error(`第 ${lineIndex + 1} 行为空，请检查输入。`);
+        }
+        return parts.map((part, colIndex) => {
+          const value = Number(part);
+          if (!Number.isFinite(value)) {
+            throw new Error(`第 ${lineIndex + 1} 行第 ${colIndex + 1} 列不是有效数字。`);
+          }
+          return value;
+        });
+      });
+
+      validateRectangular(matrix);
+      return matrix;
+    }
+
+    function formatNumber(value, precision = 6) {
+      if (!Number.isFinite(value)) {
+        throw new Error('结果中出现 NaN 或 Infinity，无法显示。');
+      }
+      const rounded = Number(value.toFixed(precision));
+      return rounded.toString();
+    }
+
+    function formatMatrix(matrix, precision = 6) {
+      return matrix
+        .map((row) => row.map((value) => formatNumber(value, precision)).join(' '))
+        .join('\n');
+    }
+
+    function checkFiniteMatrix(matrix) {
+      for (let i = 0; i < matrix.length; i += 1) {
+        for (let j = 0; j < matrix[i].length; j += 1) {
+          if (!Number.isFinite(matrix[i][j])) {
+            throw new Error('结果中出现 NaN 或 Infinity，运算失败。');
+          }
+        }
+      }
+    }
+
+    function addMatrices(A, B) {
+      if (A.length !== B.length || A[0].length !== B[0].length) {
+        throw new Error('矩阵加法要求 A 和 B 维度完全相同。');
+      }
+      return A.map((row, i) => row.map((value, j) => value + B[i][j]));
+    }
+
+    function subMatrices(A, B) {
+      if (A.length !== B.length || A[0].length !== B[0].length) {
+        throw new Error('矩阵减法要求 A 和 B 维度完全相同。');
+      }
+      return A.map((row, i) => row.map((value, j) => value - B[i][j]));
+    }
+
+    function mulMatrices(A, B) {
+      if (A[0].length !== B.length) {
+        throw new Error('矩阵乘法要求 A 的列数等于 B 的行数。');
+      }
+      const rows = A.length;
+      const cols = B[0].length;
+      const shared = A[0].length;
+      const result = Array.from({ length: rows }, () => Array(cols).fill(0));
+
+      for (let i = 0; i < rows; i += 1) {
+        for (let j = 0; j < cols; j += 1) {
+          let sum = 0;
+          for (let k = 0; k < shared; k += 1) {
+            sum += A[i][k] * B[k][j];
+          }
+          result[i][j] = sum;
+        }
+      }
+      return result;
+    }
+
+    function inverseMatrix(B) {
+      const n = B.length;
+      if (n !== B[0].length) {
+        throw new Error('矩阵除法要求 B 是方阵（可求逆）。');
+      }
+
+      const EPS = 1e-12;
+      const aug = B.map((row, i) => [
+        ...row.map((v) => Number(v)),
+        ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))
+      ]);
+
+      for (let col = 0; col < n; col += 1) {
+        let pivotRow = col;
+        for (let r = col + 1; r < n; r += 1) {
+          if (Math.abs(aug[r][col]) > Math.abs(aug[pivotRow][col])) {
+            pivotRow = r;
+          }
+        }
+
+        if (Math.abs(aug[pivotRow][col]) < EPS) {
+          throw new Error('矩阵 B 不可逆（奇异矩阵），无法进行 A ÷ B。');
+        }
+
+        if (pivotRow !== col) {
+          [aug[col], aug[pivotRow]] = [aug[pivotRow], aug[col]];
+        }
+
+        const pivot = aug[col][col];
+        for (let j = 0; j < 2 * n; j += 1) {
+          aug[col][j] /= pivot;
+        }
+
+        for (let r = 0; r < n; r += 1) {
+          if (r === col) continue;
+          const factor = aug[r][col];
+          for (let j = 0; j < 2 * n; j += 1) {
+            aug[r][j] -= factor * aug[col][j];
+          }
+        }
+      }
+
+      const inv = aug.map((row) => row.slice(n));
+      checkFiniteMatrix(inv);
+      return inv;
+    }
+
+    function divMatrices(A, B) {
+      if (A[0].length !== B.length) {
+        throw new Error('矩阵除法 A ÷ B（A × B⁻¹）要求 A 的列数等于 B 的行数。');
+      }
+      const invB = inverseMatrix(B);
+      return mulMatrices(A, invB);
+    }
+
+    function renderMatrix(matrix, container) {
+      const table = document.createElement('table');
+      const tbody = document.createElement('tbody');
+
+      for (let i = 0; i < matrix.length; i += 1) {
+        const tr = document.createElement('tr');
+        for (let j = 0; j < matrix[i].length; j += 1) {
+          const td = document.createElement('td');
+          td.textContent = formatNumber(matrix[i][j], 6);
+          tr.appendChild(td);
+        }
+        tbody.appendChild(tr);
+      }
+
+      table.appendChild(tbody);
+      container.innerHTML = '';
+      container.appendChild(table);
+    }
+
+    function parseInputsAndPreview() {
+      const A = parseMatrix(matrixAInput.value);
+      const B = parseMatrix(matrixBInput.value);
+      renderMatrix(A, previewA);
+      renderMatrix(B, previewB);
+      return { A, B };
+    }
+
+    function calculate(op) {
+      clearError();
+      try {
+        const { A, B } = parseInputsAndPreview();
+        let result;
+
+        if (op === 'add') {
+          result = addMatrices(A, B);
+        } else if (op === 'sub') {
+          result = subMatrices(A, B);
+        } else if (op === 'mul') {
+          result = mulMatrices(A, B);
+        } else if (op === 'div') {
+          result = divMatrices(A, B);
+        } else {
+          throw new Error('未知运算类型。');
+        }
+
+        checkFiniteMatrix(result);
+        renderMatrix(result, resultBox);
+      } catch (err) {
+        resultBox.innerHTML = '<span class="muted">运算失败，请修正输入后重试。</span>';
+        showError(err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    document.querySelectorAll('button[data-op]').forEach((button) => {
+      button.addEventListener('click', () => calculate(button.dataset.op));
+    });
+
+    try {
+      parseInputsAndPreview();
+    } catch (_) {
+      // ignore initial parse failures
+    }
+
+    window.matrixApp = {
+      parseMatrix,
+      validateRectangular,
+      formatMatrix,
+      addMatrices,
+      subMatrices,
+      mulMatrices,
+      inverseMatrix,
+      divMatrices,
+      renderMatrix,
+      showError
+    };
+  </script>
+</body>
+</html>
